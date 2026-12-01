@@ -110,4 +110,4 @@ cd batch-pipelines && uv run pytest -q && uv run ruff check . && uv run ruff for
 cd frontend && npm run lint && npm run format:check && npm run build
 ```
 
-CI runs the same checks. See `AGENTS.md` for code conventions.
+CI runs the same checks. See `AGENTS.md` for code conventions and [`specs/`](specs/overview.md) for how the project works.
