@@ -1,9 +1,11 @@
+import os
 from datetime import timedelta
 
 import pendulum
 from airflow.sdk import DAG, chain, task
 
 PIPELINE_PYTHON = "/opt/pipeline-venv/bin/python"
+USE_GPU = os.environ.get("USE_GPU") == "true"
 
 
 @task.external_python(python=PIPELINE_PYTHON, expect_airflow=False)
@@ -31,7 +33,10 @@ with DAG(
         "retry_delay": timedelta(minutes=2),
         "retry_exponential_backoff": True,
     },
-    doc_md="Trigger manually. Every stage is idempotent, so a failed run can be re-triggered.",
+    doc_md=(
+        "Trigger manually. Every stage is idempotent, so a failed run can be re-triggered. "
+        "With USE_GPU=true, visual and embed run as one gpu task."
+    ),
     tags=["bidrank"],
 ):
     load = run_stage.override(task_id="load", execution_timeout=timedelta(minutes=10))(
@@ -46,11 +51,16 @@ with DAG(
     pois = run_stage.override(task_id="pois", execution_timeout=timedelta(hours=1))(
         "pois"
     )
-    visual = run_stage.override(task_id="visual", execution_timeout=timedelta(hours=3))(
-        "visual"
-    )
-    embed = run_stage.override(
-        task_id="embed", execution_timeout=timedelta(minutes=30)
-    )("embed")
-
-    chain(load, crawl, geocode, pois, visual, embed)
+    if USE_GPU:
+        gpu = run_stage.override(task_id="gpu", execution_timeout=timedelta(hours=3))(
+            "gpu"
+        )
+        chain(load, crawl, geocode, pois, gpu)
+    else:
+        visual = run_stage.override(
+            task_id="visual", execution_timeout=timedelta(hours=3)
+        )("visual")
+        embed = run_stage.override(
+            task_id="embed", execution_timeout=timedelta(minutes=30)
+        )("embed")
+        chain(load, crawl, geocode, pois, visual, embed)

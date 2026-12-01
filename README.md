@@ -101,6 +101,8 @@ docker compose -f airflow/docker-compose.yml down            # stop
 
 Open http://localhost:8080 and trigger `bidrank_pipeline`.
 
+With `USE_GPU=true`, `visual` and `embed` run as one `gpu` task (`pipeline gpu`): a local simulation by default, or a Lightning AI GPU with `GPU_RUNNER=lightning` (see `.env.example`).
+
 ## Tests and checks
 
 ```bash
