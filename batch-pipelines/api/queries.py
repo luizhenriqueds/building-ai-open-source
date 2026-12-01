@@ -5,7 +5,7 @@ from sqlalchemy import ARRAY, Float, Integer, Numeric, Text, cast, func, literal
 from sqlalchemy.orm import Session
 from sqlalchemy.types import TypeEngine
 
-from api.config import SEARCH_SIMILARITY_MARGIN
+from api.config import HYBRID_POOL
 from api.params import SearchParams
 from api.schemas import PoiOut, PropertyCard
 from pipeline.common.models import Poi, Property
@@ -47,6 +47,8 @@ def search_properties(
 ) -> list[dict]:
     """Call the search_properties SQL function and return the matching cards.
 
+    With a text query the SQL function fuses keyword and semantic ranks, best first.
+
     Args:
         session: Database session.
         params: Validated search filters.
@@ -62,9 +64,10 @@ def search_properties(
         typed(params.poi_cat, Text),
         params.poi_radius_m,
         typed(params.bbox_values, BBOX_TYPE),
+        typed(params.q or None, Text),
     ).table_valued(*CARD_COLUMNS)
     rows = list(session.execute(select(results)).mappings())
-    return keep_closest(rows, SEARCH_SIMILARITY_MARGIN) if vector is not None else rows
+    return rows[:HYBRID_POOL] if params.q else rows
 
 
 def property_pois(session: Session, property_id: str) -> list[dict]:
