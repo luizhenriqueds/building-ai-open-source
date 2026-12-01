@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from api import queries
 from api.deps import SessionDep
 from api.params import SearchParams
+from api.ranking import rerank_rows
 from api.schemas import Filters, PoiOut, PropertyCard, PropertyDetail
 from pipeline.common.models import Property
 from pipeline.common.ollama import embed
@@ -27,7 +28,7 @@ def photo_url(request: Request, image_file: str | None) -> str | None:
 def search_properties(
     params: Annotated[SearchParams, Query()], request: Request, session: SessionDep
 ) -> list[PropertyCard]:
-    """Search properties by meaning, filters, nearby places and map area.
+    """Search properties by text (keywords, meaning, rerank), filters, nearby places and map area.
 
     Args:
         params: Search filters from the query string.
@@ -36,6 +37,8 @@ def search_properties(
     """
     vector = embed([build_query_prompt(params.q)])[0] if params.q else None
     rows = queries.search_properties(session, params, vector)
+    if params.q:
+        rows = rerank_rows(session, params.q, rows)
     return [PropertyCard(**row, image_url=photo_url(request, row["image_file"])) for row in rows]
 
 

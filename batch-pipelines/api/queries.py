@@ -26,20 +26,21 @@ def typed(value: object, sql_type: TypeEngine) -> Any:
     return cast(literal(value, sql_type), sql_type)
 
 
-def keep_closest(rows: list[dict], margin: float) -> list[dict]:
-    """Keep the rows whose similarity is within a margin of the best one.
+def keep_closest(rows: list[dict], margin: float, key: str = "similarity") -> list[dict]:
+    """Keep the rows whose score is within a margin of the best one.
 
-    Similarity scores sit in a narrow band, so an absolute cutoff would not work.
+    Scores sit in a narrow band, so an absolute cutoff would not work.
 
     Args:
-        rows: Search results with a similarity score.
+        rows: Search results with a score.
         margin: How far below the best score a row may be.
+        key: Name of the score field.
     """
-    scored = [row for row in rows if row["similarity"] is not None]
+    scored = [row for row in rows if row[key] is not None]
     if not scored:
         return rows
-    best = max(row["similarity"] for row in scored)
-    return [row for row in scored if row["similarity"] >= best - margin]
+    best = max(row[key] for row in scored)
+    return [row for row in scored if row[key] >= best - margin]
 
 
 def search_properties(
@@ -79,6 +80,19 @@ def property_pois(session: Session, property_id: str) -> list[dict]:
     """
     nearby = func.property_pois(property_id).table_valued(*POI_COLUMNS)
     return list(session.execute(select(nearby)).mappings())
+
+
+def document_texts(session: Session, property_ids: list[str]) -> dict[str, str]:
+    """Return the search text of each property, by id.
+
+    Args:
+        session: Database session.
+        property_ids: CAIXA property numbers.
+    """
+    query = select(Property.property_id, Property.embed_text).where(
+        Property.property_id.in_(property_ids)
+    )
+    return {row.property_id: row.embed_text or "" for row in session.execute(query)}
 
 
 def distinct_values(session: Session, column: Any) -> list[str]:

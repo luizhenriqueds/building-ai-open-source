@@ -12,7 +12,7 @@ BidRank: an AI real-estate search demo for CAIXA auction properties, built with 
 | `frontend/` | Next.js app (search page, property detail page, Leaflet maps) |
 | `supabase/migrations/` | Postgres schema with pgvector and PostGIS, plus the search function |
 
-Stack: Supabase (local Postgres), Ollama (`qwen3-embedding:0.6b` for embeddings, `qwen3.5:9b` for photo scoring), Nominatim (geocoding), Overpass (nearby places), Crawl4AI.
+Stack: Supabase (local Postgres), Ollama (`qwen3-embedding:0.6b` for embeddings, `qwen3.5:9b` for photo scoring, `Qwen3-Reranker-0.6B` for reranking search results), Nominatim (geocoding), Overpass (nearby places), Crawl4AI.
 
 ## Architecture
 
@@ -51,6 +51,7 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), Node 22 and [Ollama](https://
 uv tool install pre-commit && pre-commit install
 supabase start && supabase db reset
 ollama pull qwen3-embedding:0.6b && ollama pull qwen3.5:9b
+ollama pull dengcao/Qwen3-Reranker-0.6B:F16
 cd batch-pipelines && uv sync && uv run crawl4ai-setup
 ```
 
