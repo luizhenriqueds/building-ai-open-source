@@ -9,7 +9,7 @@ USER airflow
 RUN pip install --no-cache-dir uv
 WORKDIR /opt/airflow/batch-pipelines
 COPY --chown=airflow batch-pipelines/ ./
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev --extra gpu
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
