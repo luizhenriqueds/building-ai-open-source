@@ -17,6 +17,9 @@ dependencies = [
     "sqlalchemy>=2.1.9",
 ]
 
+[project.optional-dependencies]
+gpu = ["lightning-sdk"]
+
 [project.scripts]
 pipeline = "pipeline.cli:app"
 

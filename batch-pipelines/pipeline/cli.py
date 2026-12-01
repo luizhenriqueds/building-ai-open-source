@@ -5,6 +5,7 @@ import typer
 from pipeline.stages import crawl as crawl_stage
 from pipeline.stages import embed as embed_stage
 from pipeline.stages import geocode as geocode_stage
+from pipeline.stages import gpu as gpu_stage
 from pipeline.stages import load as load_stage
 from pipeline.stages import pois as pois_stage
 from pipeline.stages import sample as sample_stage
@@ -63,3 +64,9 @@ def visual(
 ) -> None:
     """Score each property photo with a local vision model."""
     visual_stage.run(limit)
+
+
+@app.command()
+def gpu() -> None:
+    """Run the visual and embed stages on a GPU machine, or in a local simulation of one."""
+    gpu_stage.run()
