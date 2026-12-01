@@ -8,8 +8,8 @@ from sqlalchemy import select
 from pipeline.common.db import get_session
 from pipeline.common.models import Property
 from pipeline.common.ollama import describe_image
-from pipeline.stages.crawl.config import IMAGES_DIR
 from pipeline.stages.visual.config import SCORE_WEIGHTS
+from pipeline.stages.visual.images import read_image
 from prompts.visual import INSTRUCT
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,7 @@ def assess(item: Property) -> VisualAge | None:
     Args:
         item: Property with an image file.
     """
-    image = (IMAGES_DIR / item.image_file).read_bytes()
+    image = read_image(item.image_file)
     try:
         answer = describe_image(image, INSTRUCT, VisualAge.model_json_schema())
         return VisualAge.model_validate_json(answer)
