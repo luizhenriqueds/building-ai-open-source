@@ -17,6 +17,7 @@ CAIXA_REQUEST_HEADERS = {
     "Referer": "https://venda-imoveis.caixa.gov.br/sistema/download-lista.asp",
 }
 REQUEST_TIMEOUT_SECONDS = 60
+IMAGE_BASE_URL = os.environ.get("IMAGE_BASE_URL")
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "qwen3-embedding:0.6b")
 VISUAL_MODEL = os.environ.get("VISUAL_MODEL", "qwen3.5:9b")
