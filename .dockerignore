@@ -1,0 +1,9 @@
+*
+!airflow
+!batch-pipelines/pyproject.toml
+!batch-pipelines/uv.lock
+!batch-pipelines/.python-version
+!batch-pipelines/pipeline
+!batch-pipelines/api
+!batch-pipelines/prompts
+**/__pycache__

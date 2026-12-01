@@ -9,6 +9,7 @@ BidRank: an AI real-estate search demo for CAIXA auction properties, built with 
 | `batch-pipelines/pipeline/` | CLI (`cli.py`), shared code (`common/`) and one package per stage in `stages/`: sample, load, crawl, geocode, pois, visual, embed |
 | `batch-pipelines/api/` | FastAPI app (`/properties`, `/properties/{id}`, `/filters`) |
 | `batch-pipelines/tests/` | pytest suite |
+| `airflow/` | Docker setup and the `bidrank_pipeline` DAG |
 | `frontend/` | Next.js app (search page, property detail page, Leaflet maps) |
 | `supabase/migrations/` | Postgres schema with pgvector and PostGIS, plus the search function |
 
@@ -88,6 +89,17 @@ uv run pipeline embed
 cd batch-pipelines && uv run uvicorn api.main:app --reload   # API on :8000
 cd frontend && npm install && npm run dev                    # UI on :3000
 ```
+
+## Orchestrate with Airflow
+
+Runs the pipeline stages in order from one DAG, in Docker. Needs the local Supabase and Ollama running on the host.
+
+```bash
+docker compose -f airflow/docker-compose.yml up --build -d   # UI on :8080
+docker compose -f airflow/docker-compose.yml down            # stop
+```
+
+Open http://localhost:8080 and trigger `bidrank_pipeline`.
 
 ## Tests and checks
 
